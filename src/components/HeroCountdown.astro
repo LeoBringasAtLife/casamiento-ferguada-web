@@ -1,0 +1,306 @@
+---
+import { Picture } from 'astro:assets';
+import heroImage from '../assets/hero.jpg';
+import { weddingConfig } from '../config/wedding';
+import { getTimeRemaining, padUnit } from '../utils/countdown';
+
+const { couple, event, hero } = weddingConfig;
+const initial = getTimeRemaining(event.targetIsoDate);
+---
+
+<main id="top" class="hero">
+  <Picture
+    src={heroImage}
+    formats={['avif', 'webp']}
+    widths={[640, 1280, 1920]}
+    sizes="100vw"
+    alt={hero.imageAlt}
+    pictureAttributes={{ class: 'hero-picture' }}
+    class="hero-bg"
+    loading="eager"
+    decoding="async"
+    fetchpriority="high"
+  />
+  <div class="hero-scrim" aria-hidden="true"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">{hero.eyebrow}</p>
+    <h1 class="hero-title">{couple.names}</h1>
+    <p class="hero-date">{event.spacedDate}</p>
+
+    <section
+      class="countdown"
+      id="wedding-countdown"
+      data-target-date={event.targetIsoDate}
+      aria-label="Cuenta atrás para el casamiento"
+    >
+      <div class="countdown-grid" id="countdown-grid">
+        <div class="countdown-unit">
+          <span class="countdown-value" data-unit="days">{initial.days}</span>
+          <span class="countdown-label">Días</span>
+        </div>
+        <div class="countdown-unit">
+          <span class="countdown-value" data-unit="hours">{padUnit(initial.hours)}</span>
+          <span class="countdown-label">Horas</span>
+        </div>
+        <div class="countdown-unit">
+          <span class="countdown-value" data-unit="minutes">{padUnit(initial.minutes)}</span>
+          <span class="countdown-label">Minutos</span>
+        </div>
+        <div class="countdown-unit">
+          <span class="countdown-value" data-unit="seconds">{padUnit(initial.seconds)}</span>
+          <span class="countdown-label">Segundos</span>
+        </div>
+      </div>
+      <p class="countdown-finished" id="countdown-finished" hidden={!initial.isFinished}>
+        ¡Llegó el gran día!
+      </p>
+    </section>
+  </div>
+
+  <p class="hero-footer-note">{hero.comingSoonNote}</p>
+</main>
+
+<script>
+  import { getTimeRemaining, padUnit } from '../utils/countdown';
+
+  const container = document.getElementById('wedding-countdown');
+  const grid = document.getElementById('countdown-grid');
+  const finishedEl = document.getElementById('countdown-finished');
+
+  if (container instanceof HTMLElement) {
+    const targetIsoDate = container.dataset.targetDate;
+    const daysEl = container.querySelector('[data-unit="days"]');
+    const hoursEl = container.querySelector('[data-unit="hours"]');
+    const minutesEl = container.querySelector('[data-unit="minutes"]');
+    const secondsEl = container.querySelector('[data-unit="seconds"]');
+
+    const updateCountdown = () => {
+      if (!targetIsoDate) return;
+
+      const remaining = getTimeRemaining(targetIsoDate);
+
+      if (remaining.isFinished) {
+        if (grid) grid.hidden = true;
+        if (finishedEl) finishedEl.hidden = false;
+        return false;
+      }
+
+      if (daysEl) daysEl.textContent = String(remaining.days);
+      if (hoursEl) hoursEl.textContent = padUnit(remaining.hours);
+      if (minutesEl) minutesEl.textContent = padUnit(remaining.minutes);
+      if (secondsEl) secondsEl.textContent = padUnit(remaining.seconds);
+      return true;
+    };
+
+    if (updateCountdown()) {
+      const intervalId = window.setInterval(() => {
+        const shouldContinue = updateCountdown();
+        if (!shouldContinue) {
+          window.clearInterval(intervalId);
+        }
+      }, 1000);
+    }
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(5.5rem, 12vh, 7.5rem) var(--gutter-x) clamp(3.5rem, 7vh, 5rem);
+    text-align: center;
+  }
+
+  .hero-picture {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-bg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1.01);
+  }
+
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+      linear-gradient(
+        to bottom,
+        var(--scrim-top) 0%,
+        var(--scrim-center) 42%,
+        var(--scrim-bottom) 100%
+      );
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 780px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: clamp(1rem, 4vh, 3rem);
+    animation: heroFadeUp 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-eyebrow {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: rgba(250, 248, 244, 0.92);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  .hero-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(2.5rem, 1.4rem + 5.5vw, 5.5rem);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: 0.015em;
+    color: var(--color-ivory);
+    text-shadow: 0 2px 24px rgba(15, 20, 14, 0.3);
+  }
+
+  .hero-date {
+    margin: 1rem 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.15rem);
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    color: rgba(250, 248, 244, 0.92);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.28);
+  }
+
+  .countdown {
+    margin-top: clamp(2rem, 4.5vh, 3rem);
+    padding: 1.15rem clamp(1.25rem, 3.5vw, 2.5rem);
+    border-top: 1px solid var(--hairline-ivory);
+    border-bottom: 1px solid var(--hairline-ivory);
+    background: rgba(24, 30, 22, 0.18);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 130px;
+  }
+
+  .countdown-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(64px, 1fr));
+    align-items: center;
+  }
+
+  .countdown-unit {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.25rem clamp(0.65rem, 2.2vw, 1.65rem);
+  }
+
+  .countdown-unit + .countdown-unit::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 18%;
+    bottom: 18%;
+    width: 1px;
+    background-color: var(--hairline-ivory);
+  }
+
+  .countdown-value {
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+    font-weight: 400;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ivory);
+    letter-spacing: 0.02em;
+  }
+
+  .countdown-label {
+    margin-top: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(250, 248, 244, 0.8);
+  }
+
+  .countdown-finished {
+    margin: 0.25rem 0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 1rem + 1.2vw, 1.85rem);
+    letter-spacing: 0.04em;
+    color: var(--color-ivory);
+  }
+
+  .hero-footer-note {
+    position: absolute;
+    bottom: clamp(1.25rem, 3vh, 2rem);
+    left: var(--gutter-x);
+    right: var(--gutter-x);
+    z-index: 2;
+    margin: 0;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(250, 248, 244, 0.78);
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  @keyframes heroFadeUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (max-width: 560px) {
+    .countdown {
+      width: 100%;
+      padding: 1rem 0.5rem;
+    }
+
+    .countdown-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .countdown-unit {
+      padding: 0.15rem 0.35rem;
+    }
+
+    .countdown-label {
+      font-size: 0.625rem;
+      letter-spacing: 0.12em;
+    }
+
+    .hero-footer-note {
+      font-size: 0.6875rem;
+      letter-spacing: 0.06em;
+    }
+  }
+</style>

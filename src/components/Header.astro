@@ -1,0 +1,221 @@
+---
+import { weddingConfig } from '../config/wedding';
+
+const { couple, event, navigation } = weddingConfig;
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="#top" class="header-brand" aria-label={`${couple.names} ${event.shortDate}`}>
+      <span class="brand-monogram">{couple.monogram}</span>
+      <span class="brand-date">{event.shortDate}</span>
+    </a>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="cta-save-date"
+        id="save-date-btn"
+        data-title={event.calendarTitle}
+        data-description={event.calendarDescription}
+        data-location={event.locationSummary}
+        data-start={event.targetIsoDate}
+      >
+        {navigation.ctaLabel}
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="toast-feedback" id="save-date-toast" popover="manual" role="status" aria-live="polite">
+  ¡Fecha guardada! Se descargó el evento para tu calendario.
+</div>
+
+<script>
+  import { downloadIcsEvent } from '../utils/calendar';
+
+  const button = document.getElementById('save-date-btn');
+  const toast = document.getElementById('save-date-toast');
+  let toastTimer: number | undefined;
+
+  const showToast = (el: HTMLElement) => {
+    if (typeof el.showPopover === 'function') {
+      if (!el.matches(':popover-open')) {
+        el.showPopover();
+      }
+    } else {
+      el.hidden = false;
+    }
+
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => {
+      if (typeof el.hidePopover === 'function') {
+        if (el.matches(':popover-open')) {
+          el.hidePopover();
+        }
+      } else {
+        el.hidden = true;
+      }
+    }, 3200);
+  };
+
+  if (button instanceof HTMLButtonElement) {
+    button.addEventListener('click', () => {
+      const title = button.dataset.title ?? 'Casamiento';
+      const description = button.dataset.description ?? '';
+      const location = button.dataset.location ?? '';
+      const startIsoDate = button.dataset.start ?? '';
+
+      if (!startIsoDate) return;
+
+      downloadIcsEvent({
+        title,
+        description,
+        location,
+        startIsoDate,
+      });
+
+      if (toast instanceof HTMLElement) {
+        showToast(toast);
+      }
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    padding: clamp(1.25rem, 3vw, 2.25rem) var(--gutter-x);
+  }
+
+  .header-inner {
+    max-width: var(--container-max);
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .header-brand {
+    grid-column: 2;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    text-decoration: none;
+    font-family: var(--font-serif);
+    font-size: clamp(1.2rem, 1rem + 0.7vw, 1.55rem);
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--color-ivory);
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    grid-column: 3;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .cta-save-date {
+    appearance: none;
+    border: 1px solid var(--color-white);
+    background-color: var(--color-white);
+    color: var(--color-olive-900);
+    border-radius: var(--radius-sharp);
+    padding: 0.78rem 1.45rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition:
+      background-color var(--transition-fast),
+      color var(--transition-fast),
+      transform var(--transition-fast);
+    white-space: nowrap;
+  }
+
+  .cta-save-date:hover {
+    background-color: var(--color-linen);
+    transform: translateY(-1px);
+  }
+
+  .cta-save-date:active {
+    transform: translateY(0);
+  }
+
+  .cta-save-date:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 3px;
+  }
+
+  .toast-feedback {
+    position: fixed;
+    inset: auto auto 1.5rem 50%;
+    margin: 0;
+    transform: translate(-50%, 0);
+    background-color: rgba(42, 51, 39, 0.94);
+    color: var(--color-ivory);
+    border: 1px solid rgba(201, 169, 110, 0.45);
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-sharp);
+    font-size: 0.875rem;
+    letter-spacing: 0.01em;
+    opacity: 0;
+    pointer-events: none;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 220ms;
+    transition-timing-function: ease;
+    transition-behavior: allow-discrete;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translate(-50%, 10px);
+    }
+  }
+
+  .toast-feedback:popover-open {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translate(-50%, 0);
+
+      @starting-style {
+        transform: translate(-50%, 10px);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toast-feedback {
+      transition-duration: 100ms;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .header-inner {
+      grid-template-columns: auto 1fr;
+    }
+
+    .header-brand {
+      grid-column: 1;
+      justify-self: start;
+    }
+
+    .header-actions {
+      grid-column: 2;
+    }
+
+    .cta-save-date {
+      padding: 0.65rem 1.1rem;
+      font-size: 0.78rem;
+    }
+  }
+</style>

@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import HeroCountdown from '../components/HeroCountdown.astro';
+import { weddingConfig } from '../config/wedding';
+---
+
+<BaseLayout title={weddingConfig.seo.title} description={weddingConfig.seo.description}>
+  <Header />
+  <HeroCountdown />
+</BaseLayout>
