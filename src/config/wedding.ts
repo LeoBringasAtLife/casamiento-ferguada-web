@@ -34,22 +34,22 @@ export const weddingConfig: WeddingConfig = {
   event: {
     targetIsoDate: '2027-10-16T18:00:00-03:00',
     shortDate: '16.10.27',
-    spacedDate: '16 . 10 . 27',
+    spacedDate: 'DD . MM . YYYY',
     locationSummary: 'Lugar a confirmar',
-    calendarTitle: 'Casamiento Fer y Guada',
+    calendarTitle: 'Casamiento Fer y Guada | DD.MM.YYYY',
     calendarDescription:
-      '¡Nos casamos! Guardá la fecha. Próximamente compartiremos los detalles del lugar y horarios.',
+      'Guardá la fecha. Muy pronto compartiremos los detalles del lugar y horarios.',
   },
   hero: {
-    eyebrow: '¡Nos casamos!',
+    eyebrow: 'Próximamente',
     imageAlt: 'Paisaje natural de bosque y lago con luz cálida de atardecer',
-    comingSoonNote: 'Próximamente compartiremos todos los detalles',
+    comingSoonNote: 'Muy pronto compartiremos todos los detalles',
   },
   navigation: {
-    ctaLabel: 'Guardar fecha',
+    ctaLabel: '¡Guardar fecha!',
   },
   seo: {
     title: 'Fer y Guada — 16.10.27',
-    description: '¡Nos casamos! Guardá la fecha: 16 de octubre de 2027.',
+    description: 'Fer y Guada — Guardá la fecha: 16 de octubre de 2027.',
   },
 };
